@@ -33,6 +33,7 @@ class Recipe {
   final String? photoPath; // Ruta de la imagen (nativo, no persistida).
   final Uint8List? photoBytes; // Bytes de la imagen (web y persistencia).
 
+   final double? price; // Precio estimado de la receta.
   bool isFavorite;
   String category; // Desayuno, Comida, Cena
 
@@ -46,6 +47,7 @@ class Recipe {
     this.photoBytes,
     this.isFavorite = false,
     this.category = 'Comida', // Valor por defecto (compatibilidad con datos antiguos)
+    this.price,
   });
 
   // Convertir una receta a JSON.
@@ -59,6 +61,7 @@ class Recipe {
         'photoBytes': photoBytes != null ? base64Encode(photoBytes!) : null,
         'isFavorite': isFavorite,
         'category': category, // ✅ incluir categoría en persistencia
+        'price': price,
       };
 
   // Crear una receta desde JSON.
@@ -79,5 +82,6 @@ class Recipe {
         isFavorite: (json['isFavorite'] as bool?) ?? false,
         // cast nullable para que el '?? "Comida"' tenga efecto real.
         category: (json['category'] as String?) ?? 'Comida',
+        price: (json['price'] as num?)?.toDouble(),
       );
 }

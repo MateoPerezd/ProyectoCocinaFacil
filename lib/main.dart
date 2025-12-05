@@ -3,6 +3,7 @@ import 'package:flutter/material.dart'; // Biblioteca principal de Flutter para 
 import 'package:provider/provider.dart'; // Paquete para gestión de estado con Provider.
 import 'providers/recipe_provider.dart'; // Importa el proveedor de recetas para gestionar datos.
 import 'routes/rutas.dart'; // Importa la configuración de rutas definida con GoRouter.
+import 'providers/proveedor_plan_semanal.dart'; // Proveedor del plan semanal (EJ4).
 
 // Punto de entrada de la aplicación "Cocina Fácil".
 // Configura el estado global con Provider y ejecuta la aplicación.
@@ -11,9 +12,16 @@ void main() {
   // ChangeNotifierProvider crea una instancia de RecipeProvider y la hace
   // accesible a todos los widgets descendientes para gestionar las recetas.
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => RecipeProvider(), // Crea una instancia de RecipeProvider.
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => RecipeProvider(),
+        ),
+        ChangeNotifierProvider(create: (context) => ProveedorPlanSemanal(),
+        ),
+      ],
       child: const MyApp(), // Widget raíz de la aplicación.
+  
+
     ),
   );
 }

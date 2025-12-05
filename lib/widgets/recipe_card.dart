@@ -149,6 +149,16 @@ class RecipeCard extends StatelessWidget {
                     style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                   const SizedBox(height: 4),
+                  // Coste aproximado.
+                  Text(
+                    recipe.price != null
+                        ? 'Coste aprox.: ${recipe.price!.toStringAsFixed(2)} €'
+                        : 'Coste aprox.: -',
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+
+
                   // Instrucciones de elaboración (truncadas).
                   Text(
                     recipe.instructions?.isNotEmpty == true ? recipe.instructions! : 'Sin instrucciones',

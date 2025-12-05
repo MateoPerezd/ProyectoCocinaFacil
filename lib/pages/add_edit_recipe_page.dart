@@ -10,6 +10,7 @@ import 'package:provider/provider.dart'; // Para gestión de estado.
 import '../models/recipe.dart'; // Modelo de datos para recetas.
 import '../providers/recipe_provider.dart'; // Proveedor para gestionar recetas.
 import '../widgets/custom_scaffold.dart'; // Scaffold personalizado con logo.
+import '../providers/proveedor_plan_semanal.dart'; // Proveedor del plan semanal (EJ4).
 
 // Página para agregar o editar una receta con un diseño moderno y responsivo.
 // Soporta título, tiempo, ingredientes, instrucciones, foto y (NUEVO) categoría.
@@ -30,6 +31,7 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
   late TextEditingController _titleController;
   late TextEditingController _timeController;
   late TextEditingController _instructionsController;
+  late TextEditingController _priceController; // Controlador para el coste aproximado, Agregado para el ejercicio 5.
 
   // Lista de controladores para los campos de ingredientes (nombre y gramos).
   final List<Map<String, TextEditingController>> _ingredientControllers = [];
@@ -50,6 +52,10 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
   String _selectedCategory = 'Comida';
   // =========================
 
+    // === EJ4: Plan semanal (switch "Añadir al plan de hoy") ===
+  bool _anadirAlPlanHoy = false;
+
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +67,10 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
     // Inicializar controladores con valores de la receta o vacíos.
     _titleController = TextEditingController(text: recipe?.title ?? '');
     _instructionsController = TextEditingController(text: recipe?.instructions ?? '');
+    _priceController = TextEditingController(
+      text: recipe?.price != null ? recipe!.price!.toString() : '',  // Inicializa el controlador del coste aproximado
+    );
+
 
     // Configurar el tiempo de preparación: usar horas si es divisible por 60, sino minutos.
     if (recipe != null && recipe.preparationTime >= 60 && recipe.preparationTime % 60 == 0) {
@@ -212,6 +222,19 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
       final timeValue = int.parse(_timeController.text);
       final preparationTime = _timeUnit == 'Horas' ? timeValue * 60 : timeValue;
 
+            // Calcular el coste aproximado (opcional).
+      double? price;
+      if (_priceController.text.trim().isNotEmpty) {
+        final normalized = _priceController.text.trim().replaceAll(',', '.');
+        final parsed = double.tryParse(normalized);
+        if (parsed == null || parsed < 0) {
+          _showErrorSnackBar('El coste debe ser un número positivo');
+          return;
+        }
+        price = parsed;
+      }
+
+
       // Obtener el proveedor de recetas.
       final provider = Provider.of<RecipeProvider>(context, listen: false);
 
@@ -232,6 +255,7 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
         photoBytes: _imageBytes,                           // Usar bytes para persistencia.
         category: _selectedCategory,                       // categoría obligatoria
         isFavorite: existing?.isFavorite ?? false,         //preserva favorito en edición
+        price: price,                                     // coste aproximado 
       );
 
       // Modo agregar o editar según recipeId.
@@ -240,6 +264,12 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
       } else {
         recipe.id = widget.recipeId!;
         provider.updateRecipe(recipe);
+      }
+
+      // === EJ4: Añadir al plan semanal si está activado ===
+      if (_anadirAlPlanHoy) {
+        final proveedorPlanSemanal = Provider.of<ProveedorPlanSemanal>(context, listen: false);
+        proveedorPlanSemanal.anadirRecetaAHoy(recipe);
       }
 
       // Navegar a la página principal después de guardar.
@@ -372,6 +402,39 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Campo para el coste estimado de la receta.
+                  TextFormField(
+                    controller: _priceController,
+                    decoration: InputDecoration(
+                      labelText: 'Coste aproximado',
+                      hintText: 'Por ejemplo: 5.50',
+                      prefixIcon: Icon(Icons.euro, color: Colors.orange[700]),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(   
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true), // Permitir decimales
+                    validator: (value) {
+                      // Campo opcional: si está vacío, no pasa nada.
+                      if (value == null || value.trim().isEmpty) {
+                        return null;
+                      }
+                      final normalized = value.trim().replaceAll(',', '.');
+                      final numValue = double.tryParse(normalized);
+                      if (numValue == null || numValue < 0) {
+                        return 'Introduce un número válido (positivo)'; // Validación de número positivo
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 24),
 
@@ -528,6 +591,26 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
                     ),
                   ),
                   const SizedBox(height: 32),
+                  
+                  Card(
+                     shape: RoundedRectangleBorder(
+                     borderRadius: BorderRadius.circular(12),
+                     ),
+                     elevation: 2,
+                     child: SwitchListTile(
+                      title: const Text('Añadir al plan de hoy'),
+                      subtitle: const Text(
+                      'Si está activada, se añadirá al plan semanal en el día actual.',
+                     ),
+                     value: _anadirAlPlanHoy,
+                      onChanged: (bool nuevoValor) {
+                     setState(() {
+                     _anadirAlPlanHoy = nuevoValor;
+                     });
+                      },
+                     ),
+                ),
+            
 
                   // Botón para guardar la receta.
                   Center(
@@ -575,6 +658,7 @@ class AddEditRecipePageState extends State<AddEditRecipePage> {
     _titleController.dispose();
     _timeController.dispose();
     _instructionsController.dispose();
+    _priceController.dispose();
     for (var ctrl in _ingredientControllers) {
       ctrl['name']?.dispose();
       ctrl['grams']?.dispose();

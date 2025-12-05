@@ -36,6 +36,11 @@ class HomePageState extends State<HomePage> {
          icon: const Icon(Icons.search),
          onPressed: () => context.push('/search'),
        ),
+        IconButton(
+         tooltip: 'Plan semanal',
+         icon: const Icon(Icons.calendar_today),
+         onPressed: () => context.push('/plan-semanal'),
+       ),
       ],
       body: Consumer<RecipeProvider>(
         builder: (context, provider, child) {

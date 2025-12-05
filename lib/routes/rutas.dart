@@ -2,7 +2,9 @@ import 'package:go_router/go_router.dart';
 import '../pages/home_page.dart';
 import '../pages/add_edit_recipe_page.dart';
 import '../pages/favorites_page.dart'; 
-import '../pages/search_page.dart';  
+import '../pages/search_page.dart'; 
+import '../pages/pagina_plan_semanal.dart'; 
+
 
 // Configuración del enrutador GoRouter para la navegación de la aplicación.
 final GoRouter router = GoRouter(
@@ -32,5 +34,9 @@ final GoRouter router = GoRouter(
       path: '/search',
       builder: (context, state) => const SearchPage(),
     ),
+    GoRoute(
+      path: '/plan-semanal',
+      builder: (context, state) => const PaginaPlanSemanal(),
+    )
   ],
 );
